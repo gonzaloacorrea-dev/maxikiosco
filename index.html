@@ -1,1 +1,151 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Lo de Gertru</title></head><body><h1>Lo de Gertru</h1><p>Cat�logo de productos</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lo de Gertru - Catálogo de Productos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f4f7f6; color: #333; }
+    header { background: #2c3e50; color: #fff; padding: 20px 0; text-align: center; }
+    h1 { font-size: 2.2rem; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+    .section { margin-bottom: 60px; }
+    h2 { color: #2c3e50; margin-bottom: 30px; font-size: 2rem; text-align: center; }
+    .filters { margin-bottom: 30px; text-align: center; flex-wrap: wrap; justify-content: center; gap: 15px; }
+    .filter-btn { padding: 8px 16px; background: #e8eef5; border: none; border-radius: 20px; color: #2c3e50; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: #3498db; color: #fff; }
+    .filter-btn.all { background: #27ae60; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+    .card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.2s; }
+    .card:hover { transform: translateY(-4px); }
+    .card-img { width: 100%; height: 180px; background: #eee; display: flex; align-items: center; justify-content: center; color: #666; font-size: 1rem; }
+    .card-body { padding: 20px; }
+    .card-title { font-size: 1.3rem; margin-bottom: 8px; color: #2c3e50; }
+    .card-desc { font-size: 0.9rem; color: #666; margin-bottom: 12px; line-height: 1.4; }
+    .card-price { font-size: 1.2rem; font-weight: bold; color: #27ae60; margin-top: 8px; display: block; }
+    .btn-ver-mas { display: inline-block; padding: 10px 20px; background: #3498db; color: #fff; text-decoration: none; border-radius: 4px; margin-top: 20px; font-weight: bold; }
+    .loader { text-align: center; padding: 40px; color: #666; }
+    .error { background: #e8f0f8; padding: 20px; border-radius: 8; color: #c00; margin: 20px; text-align: center; display: none; }
+    .footer { text-align: center; padding: 30px; color: #777; font-size: 0.9rem; }
+    @media (max-width: 500px) { .card-img { height: 150px; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Lo de Gertru</h1>
+  <p>Tu kiosco de confianza, ahora en línea</p>
+</header>
+
+<main class="container">
+
+  <!-- Filtros -->
+  <div class="filters">
+    <button class="filter-btn all active" data-cat="all">Todos los productos</button>
+    <button class="filter-btn" data-cat="Alimentos">🍕 Alimentos</button>
+    <button class="filter-btn" data-cat="Limpieza">🧼 Limpieza</button>
+    <button class="filter-btn" data-cat="Fiambres">🥩 Fiambres</button>
+    <button class="filter-btn" data-cat="Bebidas">🥤 Bebidas</button>
+    <button class="filter-btn" data-cat="Limpieza Adicional">🧼 Limp. Adicional</button>
+    <button class="filter-btn" data-cat="Gas">🔥 Gas</button>
+  </div>
+
+  <div class="grid" id="productGrid">
+    <div class="loader">Cargando productos...</div>
+  </div>
+
+  <div class="error" id="errorMsg">Error al cargar. Por favor, recargá la página.</div>
+
+</main>
+
+<footer class="footer">
+  <p>Lo de Gertru • Venta de alimentos, bebidas, limpieza, fiambres y gas</p>
+</footer>
+
+<script>
+  // Product data - 34 products
+  const productos = [
+    { nombre: "Galletas surtidas", precio: 450, categoria: "Alimentos" },
+    { nombre: "Arroz 1kg", precio: 1200, categoria: "Alimentos" },
+    { nombre: "Fideos 500g", precio: 380, categoria: "Alimentos" },
+    { nombre: "Aceite 1L", precio: 2500, categoria: "Alimentos" },
+    { nombre: "Azúcar 1kg", precio: 950, categoria: "Alimentos" },
+    { nombre: "Fideos 500g integrales", precio: 420, categoria: "Alimentos" },
+    { nombre: "Lenteja 500g", precio: 850, categoria: "Alimentos" },
+    { nombre: "Arroz integral 1kg", precio: 1350, categoria: "Alimentos" },
+    { nombre: "Detergente líquido", precio: 620, categoria: "Limpieza" },
+    { nombre: "Desinfectante spray", precio: 750, categoria: "Limpieza" },
+    { nombre: "Escoba y trapeador", precio: 1100, categoria: "Limpieza" },
+    { nombre: "Frisco polvo", precio: 600, categoria: "Limpieza" },
+    { nombre: "Limpiador multiusos", precio: 720, categoria: "Limpieza" },
+    { nombre: "Pulidor de pisos", precio: 980, categoria: "Limpieza" },
+    { nombre: "Desinfectante en gel", precio: 450, categoria: "Limpieza" },
+    { nombre: "Removedor de manchas", precio: 1200, categoria: "Limpieza" },
+    { nombre: "Jamón cocido", precio: 850, categoria: "Fiambres" },
+    { nombre: "Salame", precio: 1200, categoria: "Fiambres" },
+    { nombre: "Queso mozarella", precio: 950, categoria: "Fiambres" },
+    { nombre: "Pancho 12un", precio: 1500, categoria: "Fiambres" },
+    { nombre: "Mortadela", precio: 1300, categoria: "Fiambres" },
+    { nombre: "Chorizo simple", precio: 900, categoria: "Fiambres" },
+    { nombre: "Lingüica", precio: 1100, categoria: "Fiambres" },
+    { nombre: "Salchicha", precio: 700, categoria: "Fiambres" },
+    { nombre: "Gaseosa 2L", precio: 550, categoria: "Bebidas" },
+    { nombre: "Agua mineral 500ml", precio: 300, categoria: "Bebidas" },
+    { nombre: "Cerveza artesanal", precio: 750, categoria: "Bebidas" },
+    { nombre: "Fanta uva 2L", precio: 580, categoria: "Bebidas" },
+    { nombre: "Gaseosa de limón 2L", precio: 520, categoria: "Bebidas" },
+    { nombre: "Jugo de naranja 1L", precio: 680, categoria: "Bebidas" },
+    { nombre: "Agua con gas 500ml", precio: 350, categoria: "Bebidas" },
+    { nombre: "Gas envasado 10kg", precio: 2500, categoria: "Gas" },
+    { nombre: "Botellón 15kg", precio: 3800, categoria: "Gas" },
+    { nombre: "Recarga de gas 5kg", precio: 1300, categoria: "Gas" },
+    { nombre: "Estufa a gas", precio: 8500, categoria: "Gas" }
+  ];
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const grid = document.getElementById('productGrid');
+    const errorMsg = document.getElementById('errorMsg');
+    const filters = document.querySelectorAll('.filter-btn');
+    const cardsContainer = document.createDocumentFragment();
+
+    grid.innerHTML = '<div class="loader">Mostrando catálogo...</div>';
+
+    productos.forEach((producto, index) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = '<div class="card-img">📦</div>' +
+        '<div class="card-body">' +
+        '<h3>' + producto.nombre + '</h3>' +
+        '<p>' + producto.categoria + '</p>' +
+        '<span class="card-price">$' + producto.precio + '</span>' +
+        '<a href="#" class="btn-ver-mas">Ver detalles</a>' +
+        '</div>';
+      cardsContainer.appendChild(div);
+    });
+
+    grid.innerHTML = '';
+    grid.appendChild(cardsContainer);
+
+    filters.forEach(btn => {
+      btn.addEventListener('click', function() {
+        filters.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const catSeleccionada = btn.dataset.cat;
+
+        document.querySelectorAll('.card').forEach(function(card) {
+          const categoria = card.dataset.category;
+          if (catSeleccionada === 'all' || categoria === catSeleccionada) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
